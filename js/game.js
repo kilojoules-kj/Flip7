@@ -3,7 +3,7 @@
  * every UI call is awaited so animations and player choices pace the game. */
 (function () {
   'use strict';
-  const NS = (window.NS = window.NS || {});
+  const NS = (globalThis.NS = globalThis.NS || {});
 
   const ABORT = { aborted: true };
   NS.ABORT = ABORT;

@@ -18,14 +18,37 @@
       <p class="tagline">A push-your-luck card game for 2–5 star-chasers. Collect seven different stars — but never the same one twice.</p>
 
       <div class="field">
-        <span class="field-label">Players</span>
-        <div class="seg" id="count-seg" role="radiogroup" aria-label="Number of players"></div>
+        <div class="seg mode-seg" id="mode-seg" role="radiogroup" aria-label="Where to play">
+          <button type="button" data-mode="local">On this device</button>
+          <button type="button" data-mode="net">Network · Wi-Fi / hotspot</button>
+        </div>
       </div>
 
-      <div id="seats" class="seats"></div>
+      <div id="local-opts">
+        <div class="field">
+          <span class="field-label">Players</span>
+          <div class="seg" id="count-seg" role="radiogroup" aria-label="Number of players"></div>
+        </div>
+        <div id="seats" class="seats"></div>
+      </div>
+
+      <div id="net-opts" hidden>
+        <div id="net-ok" hidden>
+          <p class="net-help">Everyone joins the same table from their own phone or laptop. The first player to join is the host and can add bots and start the game.</p>
+          <div class="seat net-name" style="--pc:#ffd166">
+            <div class="avatar" id="net-avatar">?</div>
+            <input type="text" id="net-name" maxlength="14" placeholder="Your name" aria-label="Your name" spellcheck="false">
+          </div>
+        </div>
+        <div id="net-missing" class="net-help warn" hidden>
+          <b>Network play needs the game server.</b><br>
+          On one laptop connected to the hotspot, open a terminal in this folder and run <code>npm start</code> (or <code>node server.js</code>).
+          It prints an address like <code>http://192.168.43.20:8080</code> — everyone, including that laptop, opens it in a browser.
+        </div>
+      </div>
 
       <div class="field-row">
-        <div class="field">
+        <div class="field" id="target-field">
           <span class="field-label">Play to</span>
           <div class="seg" id="target-seg" role="radiogroup" aria-label="Target score"></div>
         </div>
@@ -44,6 +67,30 @@
     </div>
   </main>
 
+  <!-- ============ NETWORK LOBBY ============ -->
+  <main id="lobby" class="screen">
+    <div class="setup-card lobby-card">
+      <h1 class="logo"><span class="logo-star">★</span> Nova <em>Streak</em></h1>
+      <p class="tagline">Network table</p>
+      <div class="share" id="lobby-share"></div>
+      <div id="lobby-seats" class="seats"></div>
+      <div id="lobby-host" class="lobby-host" hidden>
+        <button class="btn ghost" id="btn-add-bot" type="button">+ Add bot</button>
+        <div class="field">
+          <span class="field-label">Play to</span>
+          <div class="seg" id="lobby-target" role="radiogroup" aria-label="Target score"></div>
+        </div>
+      </div>
+      <p id="lobby-status" class="lobby-status"></p>
+      <p id="lobby-conn" class="lobby-status warn"></p>
+      <div class="setup-actions">
+        <button class="btn ghost" id="btn-lobby-leave" type="button">Leave</button>
+        <button class="btn ghost" id="btn-lobby-join" type="button" hidden>Take a seat</button>
+        <button class="btn primary big" id="btn-lobby-start" type="button" hidden>Start game ★</button>
+      </div>
+    </div>
+  </main>
+
   <!-- ============ GAME SCREEN ============ -->
   <main id="game" class="screen">
     <header class="topbar">
@@ -51,6 +98,7 @@
       <div class="hud">
         <span class="hud-chip" id="hud-round">Round 1</span>
         <span class="hud-chip" id="hud-target">Goal 200</span>
+        <span class="hud-chip net" id="hud-net" hidden>● Online</span>
       </div>
       <div class="top-actions">
         <button class="icon-btn" id="btn-rules" type="button" title="How to play" aria-label="How to play">?</button>
@@ -93,12 +141,14 @@
   <div id="modal" class="modal" hidden><div class="modal-box" id="modal-box" role="dialog" aria-modal="true"></div></div>
   <div id="rules" class="modal" hidden><div class="modal-box rules-box" id="rules-box" role="dialog" aria-modal="true"></div></div>
   <div id="fly-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
   <canvas id="fx" aria-hidden="true"></canvas>
 
   <script src="js/audio.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/game.js"></script>
   <script src="js/ai.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>

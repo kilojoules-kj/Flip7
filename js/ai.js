@@ -3,7 +3,7 @@
  * is exactly "all cards minus the discard pile minus what's on the table". */
 (function () {
   'use strict';
-  const NS = (window.NS = window.NS || {});
+  const NS = (globalThis.NS = globalThis.NS || {});
 
   const pool = (g) => (g.deck.length ? g.deck : g.discard);
 

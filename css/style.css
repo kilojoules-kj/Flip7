@@ -135,8 +135,8 @@ kbd {
 .seg.mini button { padding: 6px 10px; font-size: 0.85rem; }
 
 /* ---------- setup ---------- */
-#setup { min-height: 100vh; display: none; padding: 24px 16px; }
-#setup.active { display: grid; place-items: center; }
+#setup, #lobby { min-height: 100vh; display: none; padding: 24px 16px; }
+#setup.active, #lobby.active { display: grid; place-items: center; }
 .setup-card {
   width: min(620px, 100%);
   background: var(--panel);
@@ -651,4 +651,60 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* =========================================================================
+   Network play
+   ========================================================================= */
+.mode-seg { flex-wrap: wrap; justify-content: center; }
+.mode-seg button { padding: 9px 14px; }
+.net-help { color: var(--muted); line-height: 1.55; margin: 0 auto 14px; max-width: 46ch; font-size: 0.95rem; }
+.net-help.warn {
+  color: #e6e9ff; text-align: left; max-width: none;
+  background: rgba(255, 209, 102, 0.08); border: 1px solid rgba(255, 209, 102, 0.3);
+  border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+}
+code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 0.9em; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.35); color: var(--gold); }
+.seat.net-name { grid-template-columns: auto 1fr; margin-bottom: 18px; text-align: left; }
+
+.lobby-card .tagline { margin: 8px auto 18px; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.8rem; font-weight: 700; }
+.share {
+  display: flex; flex-direction: column; gap: 4px; align-items: center;
+  padding: 12px 16px; margin-bottom: 18px; border-radius: 14px;
+  background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--muted); font-size: 0.9rem;
+}
+.share .addr { color: #e0f2fe; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: clamp(1rem, 4.2vw, 1.3rem); letter-spacing: 0.02em; user-select: all; word-break: break-all; }
+.lobby-seat { grid-template-columns: auto 1fr auto; animation: none; }
+.lobby-seat.offline .avatar, .player-panel.offline .avatar { filter: grayscale(1) brightness(0.6); }
+.ls-name { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.tag.you { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+.tag.host { background: rgba(255, 209, 102, 0.16); color: var(--gold); }
+.tag.away { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+.player-panel .tag.away { display: none; }
+.player-panel.offline .tag.away { display: inline-block; }
+.icon-btn.sm { width: 30px; height: 30px; font-size: 0.8rem; }
+.lobby-host { display: flex; justify-content: center; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+.lobby-host .field { margin-bottom: 0; }
+.lobby-status { color: var(--muted); min-height: 1.3em; margin: 10px 0 18px; }
+.lobby-status.warn { color: #fb7185; margin: -10px 0 10px; min-height: 0; }
+.ready-status { color: var(--muted); margin: 14px 0 0; text-align: center; font-size: 0.9rem; }
+.modal-actions .ready-status { margin: 0 auto 0 0; align-self: center; text-align: left; }
+.hud-chip.net { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+.hud-chip.net.bad { color: #fb7185; border-color: rgba(244, 63, 94, 0.4); animation: blink 1.2s infinite; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 90; max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 12px;
+  background: #1d2557; border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  font-weight: 600;
+}
+.toast.show { animation: toastIn 0.3s ease; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+@media (max-width: 760px) {
+  .topbar .hud { display: flex; }
+  .topbar .hud-chip:not(.net) { display: none; }
 }

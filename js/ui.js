@@ -97,6 +97,14 @@
           if (panel) panel.click();
         }
       });
+      $('#modal').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-net]');
+        if (!b) return;
+        NS.Sound.click();
+        const a = b.dataset.net;
+        if (a === 'leave') NS.Net.leave();
+        else NS.Net.host(a);
+      });
       $('#rules').addEventListener('click', (e) => {
         if (e.target.id === 'rules' || e.target.closest('[data-close-rules]')) this.closeRules();
       });
@@ -248,7 +256,7 @@
             <div class="avatar">${esc(p.name.slice(0, 1).toUpperCase())}</div>
             <div class="pp-name">
               <span class="nm">${esc(p.name)}</span>
-              <span class="tags">${p.isBot ? '<span class="tag bot">BOT</span>' : ''}<span class="tag dealer" title="Dealer">DEALER</span></span>
+              <span class="tags">${p.isBot ? '<span class="tag bot">BOT</span>' : ''}${NS.Net.active && p.id === NS.Net.mySeat ? '<span class="tag you">YOU</span>' : ''}<span class="tag away">AWAY</span><span class="tag dealer" title="Dealer">DEALER</span></span>
             </div>
             <div class="pp-total"><b>0</b><small>/${g.target}</small></div>
           </div>
@@ -309,7 +317,8 @@
     // =====================================================================
     //  Engine hooks
     // =====================================================================
-    start(g) {
+    start(g, opts = {}) {
+      this.closeModal(null);
       this.g = g;
       this.mode = null;
       this.resolver = null;
@@ -320,7 +329,32 @@
       this.renderPiles(g);
       this.setControls(false);
       NS.Main.showScreen('game');
-      this.log(g, `Game on! First to <b>${g.target}</b> wins.`, 'gold');
+      $('#hud-round').textContent = `Round ${Math.max(1, g.round)}`;
+      if (opts.resync) this.log(g, 'Connected to the table — caught up.', 'muted');
+      else this.log(g, `Game on! First to <b>${g.target}</b> wins.`, 'gold');
+      if (NS.Net.active && NS.Net.lobby) this.markOnline(NS.Net.lobby.seats);
+    },
+
+    // ---------- network-mode helpers ----------
+    cancelPrompt() {
+      this.setControls(false);
+      this.answer(null);
+      $$('.player-panel.targetable').forEach((e) => e.classList.remove('targetable'));
+    },
+
+    waitFor(g, p, what) {
+      this.setBanner(`Waiting for ${this.who(p)}<span class="dots"><i>.</i><i>.</i><i>.</i></span>`, `${esc(p.name)} is deciding ${what}.`);
+    },
+
+    markOnline(seats) {
+      if (!this.g || !seats) return;
+      for (const s of seats) {
+        const el = $(`.player-panel[data-pid="${s.id}"]`);
+        if (!el) continue;
+        el.classList.toggle('offline', !s.online);
+        const bot = $('.tag.bot', el);
+        if (s.isBot && !bot) $('.tags', el).insertAdjacentHTML('afterbegin', '<span class="tag bot">BOT</span>');
+      }
     },
 
     async sweep(g) {
@@ -627,13 +661,32 @@
         .join('');
 
       const willEnd = leaderTotal >= g.target && results.filter((r) => r.after === leaderTotal).length === 1;
+      const net = NS.Net.active;
+      const seated = net && NS.Net.mySeat >= 0;
+      if (net && NS.Net.queue.length) return; // already moved on
+      const label = willEnd ? 'See the winner ★' : `${net ? 'Ready for' : 'Start'} round ${g.round + 1} →`;
       const html = `
         <h2>Round ${g.round} results</h2>
         <p class="modal-sub">${bonusP ? `${this.who(bonusP.player)} ended the round with a seven-star streak!` : 'Every player has banked or busted.'}</p>
         <div class="scoreboard">${rows}</div>
-        <div class="modal-actions"><button class="btn primary" type="button" data-act="next">${willEnd ? 'See the winner ★' : `Start round ${g.round + 1} →`}</button></div>`;
-      const p = this.showModal(html);
+        ${net ? '<p class="ready-status" id="ready-status"></p>' : ''}
+        <div class="modal-actions">${!net || seated ? `<button class="btn primary" type="button" data-act="next">${label}</button>` : ''}</div>`;
+      const p = this.showModal(html, { keepOpen: net });
       this.animateScores();
+      if (net) {
+        NS.Net.updateReady();
+        if (!seated) return new Promise(() => {}); // spectators just wait for the next event
+        const act = await p;
+        if (act === 'next') {
+          const b = $('#modal-box [data-act="next"]');
+          if (b) {
+            b.disabled = true;
+            b.textContent = 'Waiting for others…';
+          }
+          NS.Net.sendReady();
+        }
+        return;
+      }
       await p;
     },
 
@@ -679,27 +732,51 @@
         <h2 class="win-title">${esc(winner.name)} wins!</h2>
         <p class="modal-sub">${winner.total} points after ${g.round} round${g.round === 1 ? '' : 's'}.</p>
         <div class="scoreboard final">${rows}</div>
-        <div class="modal-actions">
-          <button class="btn ghost" type="button" data-act="setup">New setup</button>
-          <button class="btn primary" type="button" data-act="rematch">Rematch ★</button>
-        </div>`;
+        <div class="modal-actions" id="gameover-actions">${this.gameOverButtons()}</div>`;
+      if (NS.Net.active) {
+        this.showModal(html, { keepOpen: true });
+        return;
+      }
       const act = await this.showModal(html);
       if (act === 'rematch') NS.Main.rematch();
       else if (act === 'setup') NS.Main.toSetup();
     },
 
+    gameOverButtons() {
+      if (!NS.Net.active) {
+        return `<button class="btn ghost" type="button" data-act="setup">New setup</button>
+          <button class="btn primary" type="button" data-act="rematch">Rematch ★</button>`;
+      }
+      if (NS.Net.isHost) {
+        return `<button class="btn ghost" type="button" data-net="lobby">Back to lobby</button>
+          <button class="btn primary" type="button" data-net="rematch">Rematch ★</button>`;
+      }
+      return `<span class="ready-status">Waiting for the host to start a rematch…</span>
+        <button class="btn ghost" type="button" data-net="leave">Leave table</button>`;
+    },
+
+    refreshGameOverButtons() {
+      const el = $('#gameover-actions');
+      if (el) el.innerHTML = this.gameOverButtons();
+    },
+
     // ---------- modals ----------
-    showModal(html) {
+    showModal(html, o = {}) {
       const m = $('#modal');
+      if (this.modalResolver) this.closeModal(null);
       $('#modal-box').innerHTML = html;
       m.hidden = false;
-      m.classList.remove('closing');
+      this.netModalOpen = !!o.keepOpen;
       return new Promise((res) => {
         this.modalResolver = res;
         $$('#modal-box [data-act]').forEach((b) =>
           b.addEventListener('click', () => {
             NS.Sound.click();
-            this.closeModal(b.dataset.act);
+            if (o.keepOpen) {
+              const r = this.modalResolver;
+              this.modalResolver = null;
+              if (r) r(b.dataset.act);
+            } else this.closeModal(b.dataset.act);
           })
         );
         const primary = $('#modal-box .btn.primary');
@@ -708,6 +785,7 @@
     },
     closeModal(v) {
       const m = $('#modal');
+      this.netModalOpen = false;
       if (m.hidden) return;
       m.hidden = true;
       const r = this.modalResolver;
