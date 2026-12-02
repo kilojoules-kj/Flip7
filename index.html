@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova Streak</title>
+  <meta name="description" content="Nova Streak — a push-your-luck card game for 2–5 players.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120c3a'/%3E%3Cpath d='M32 8l6.5 16.5L56 26l-13.5 11L47 55 32 45 17 55l4.5-18L8 26l17.5-1.5z' fill='%23ffd166'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <main id="setup" class="screen active">
+    <div class="setup-card">
+      <h1 class="logo"><span class="logo-star">★</span> Nova <em>Streak</em></h1>
+      <p class="tagline">A push-your-luck card game for 2–5 star-chasers. Collect seven different stars — but never the same one twice.</p>
+
+      <div class="field">
+        <span class="field-label">Players</span>
+        <div class="seg" id="count-seg" role="radiogroup" aria-label="Number of players"></div>
+      </div>
+
+      <div id="seats" class="seats"></div>
+
+      <div class="field-row">
+        <div class="field">
+          <span class="field-label">Play to</span>
+          <div class="seg" id="target-seg" role="radiogroup" aria-label="Target score"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">Animation speed</span>
+          <div class="seg" id="speed-seg" role="radiogroup" aria-label="Animation speed"></div>
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="opt-odds" checked> Show bust odds on human turns</label>
+
+      <div class="setup-actions">
+        <button class="btn ghost" id="btn-rules-setup" type="button">How to play</button>
+        <button class="btn primary big" id="btn-start" type="button">Launch game ★</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <main id="game" class="screen">
+    <header class="topbar">
+      <div class="logo small"><span class="logo-star">★</span> Nova <em>Streak</em></div>
+      <div class="hud">
+        <span class="hud-chip" id="hud-round">Round 1</span>
+        <span class="hud-chip" id="hud-target">Goal 200</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-rules" type="button" title="How to play" aria-label="How to play">?</button>
+        <button class="icon-btn" id="btn-sound" type="button" title="Toggle sound" aria-label="Toggle sound"></button>
+        <button class="icon-btn" id="btn-quit" type="button" title="Quit to menu" aria-label="Quit to menu">✕</button>
+      </div>
+    </header>
+
+    <section class="table">
+      <div class="piles">
+        <div class="pile">
+          <div id="deck" class="pile-slot"></div>
+          <span class="pile-label">Deck <b id="deck-count">0</b></span>
+        </div>
+        <div class="pile">
+          <div id="discard" class="pile-slot"></div>
+          <span class="pile-label">Discard <b id="discard-count">0</b></span>
+        </div>
+      </div>
+
+      <div class="turn-box">
+        <div id="banner" class="banner">&nbsp;</div>
+        <div id="subbanner" class="subbanner">&nbsp;</div>
+        <div class="controls">
+          <button class="btn hit" id="btn-hit" type="button" disabled>Hit <kbd>H</kbd></button>
+          <button class="btn stay" id="btn-stay" type="button" disabled>Stay <kbd>S</kbd></button>
+        </div>
+      </div>
+
+      <div class="log-wrap">
+        <div class="log-title">Flight log</div>
+        <ol id="log" class="log"></ol>
+      </div>
+    </section>
+
+    <section id="players" class="players"></section>
+  </main>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div id="modal" class="modal" hidden><div class="modal-box" id="modal-box" role="dialog" aria-modal="true"></div></div>
+  <div id="rules" class="modal" hidden><div class="modal-box rules-box" id="rules-box" role="dialog" aria-modal="true"></div></div>
+  <div id="fly-layer" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
